@@ -1,4 +1,8 @@
 export const ARCHIVE_COPY = {
+  "Pausa tra due registrazioni": "Pause between two recordings", "Nessuna": "None",
+  "1 minuto": "1 minute", "2 minuti": "2 minutes", "5 minuti": "5 minutes", "10 minuti": "10 minutes",
+  "Vale per ogni telecamera: dopo una registrazione ignora i movimenti per questo tempo.":
+    "Applies to each camera: after a recording, motion is ignored for this long.",
   "Pulizia automatica": "Automatic cleanup",
   "Elimina da Locale HA le registrazioni al movimento più vecchie del periodo scelto. Quelle fatte con REC restano.":
     "Deletes motion recordings older than the chosen period from HA local. Recordings made with REC are kept.",

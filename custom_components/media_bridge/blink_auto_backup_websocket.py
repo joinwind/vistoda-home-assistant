@@ -129,6 +129,8 @@ async def _stop_motion_recording(hass: HomeAssistant) -> None:
                 "duration_seconds": settings["duration_seconds"],
                 "cameras": settings["cameras"],
             }
+            if "cooldown_seconds" in settings:
+                payload["cooldown_seconds"] = settings["cooldown_seconds"]
             await runtime.client.put_json("/v1/motion/recording", payload)
     except Exception:  # The provider client raises its own error types.
         logging.getLogger(__name__).warning("Motion recording could not be switched off")
