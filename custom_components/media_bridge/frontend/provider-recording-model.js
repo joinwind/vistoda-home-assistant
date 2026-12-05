@@ -32,3 +32,15 @@ export function recordedAt(item) {
   return item?.source === "sd" && Number.isInteger(item.sd_start)
     ? item.sd_start * 1000 : item?.started_at || item?.requested_at;
 }
+
+/** Ids of every deletable recording on every page, honoring the camera and list filters. */
+export async function allRecordingIds(fetchPage, alias, visible = (items) => items) {
+  const ids = new Set();
+  for (let page = 1; ; page += 1) {
+    const result = await fetchPage(page, 100);
+    visible(cameraRecordings(result.recordings || [], alias))
+      .filter((item) => !["pending", "recording"].includes(item.status))
+      .forEach((item) => ids.add(item.recording_id));
+    if (!result.pagination?.has_next) return [...ids];
+  }
+}

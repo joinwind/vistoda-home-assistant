@@ -26,6 +26,7 @@ class VistodaProviderRecordings extends HTMLElement {
       has_previous: false, has_next: false };
     this._busy = false;
     this._selected = new Set();
+    this._allCount = 0;
     this._storage = null;
     this._listManager = new ProviderRecordingListManager(this);
     this._bulkListManager = new ProviderRecordingBulkLists(this, this._listManager,
@@ -87,6 +88,7 @@ class VistodaProviderRecordings extends HTMLElement {
     this.$("start").addEventListener("click", () => this._start());
     this.$("copy-archive-path").addEventListener("click", () => this._copyArchivePath());
     this.$("delete-selected").addEventListener("click", () => this._deleteSelected());
+    this.$("select-all").addEventListener("click", () => this._toggleSelectAll());
     this.$("selection-mode").addEventListener("click", () =>
       this._selection.setMode(!this._selection.mode));
     this.$("previous").addEventListener("click", () => this._go(this._pagination.page - 1));
@@ -214,6 +216,8 @@ class VistodaProviderRecordings extends HTMLElement {
     this.$("selection-mode").disabled = this._busy || !this._pagination.total_items;
     this.$("selection-mode").setAttribute("aria-pressed", String(Boolean(this._selection?.mode)));
     this.$("delete-selected").disabled = this._busy || !this._selected.size;
+    this.$("select-all").disabled = this._busy || !this._pagination.total_items;
+    this.$("select-all").textContent = copy(this, this._isAllSelected() ? "Deseleziona tutte" : "Seleziona tutte");
     this.$("add-selected-to-lists").disabled = this._busy || !this._selected.size;
   }
 
