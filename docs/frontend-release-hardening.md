@@ -7,8 +7,9 @@ group wraps when necessary. All Vistoda roots must include `BASE_STYLES`.
 
 Inventory loading failures show a connection error with the existing Refresh
 action. Provider setup is offered only after inventory succeeds. The back
-button uses Home Assistant's default dashboard when available and `/lovelace`
-otherwise; it contains no installation-specific dashboard path.
+button opens the user's or system default page when the frontend exposes it and
+`/` otherwise, which Home Assistant resolves to its default page; a Vistoda
+default opens `/lovelace`. It contains no installation-specific dashboard path.
 
 Ring selection shows both device and location names. The unlock confirmation
 names the selected entrance. History is configured with that exact entry,

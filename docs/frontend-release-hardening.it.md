@@ -5,8 +5,10 @@ Il pannello non produce overflow orizzontale del documento alle larghezze
 44 × 44 px; gli indicatori Blink mantengono cerchi visivi di 8 px.
 
 Gli errori di inventario sono distinti dai provider non configurati. Il ritorno
-a Home Assistant usa la dashboard predefinita o `/lovelace`, senza percorsi
-personali. Ring seleziona il citofono per entry: apertura e cronologia restano
+a Home Assistant apre la pagina predefinita dell’utente o di sistema, oppure `/`,
+che Home Assistant risolve nella pagina predefinita; se la predefinita è Vistoda
+apre `/lovelace`. Nessun percorso personale. Ring seleziona il citofono per
+entry: apertura e cronologia restano
 associate all’ingresso scelto. EZVIZ associa ogni camera tramite alias esatto;
 la pagina dispositivo mostra la batteria dell’entità EZVIZ nativa associata e
 raggruppa i controlli realmente esposti da Home Assistant in sezioni ispirate

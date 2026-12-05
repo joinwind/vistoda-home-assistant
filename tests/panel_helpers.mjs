@@ -126,10 +126,29 @@ test("circular camera pager exposes at most previous, current and next", () => {
 });
 
 test("mobile exit fallback uses the user's HA dashboard without private paths", () => {
-  assert.equal(HOME_ASSISTANT_PATH, "/lovelace");
+  const panels = { home: {}, lovelace: {}, "casa-v2": {}, "my-dash": {}, vistoda: {} };
+  assert.equal(HOME_ASSISTANT_PATH, "/");
+  // No explicit default: the HA frontend resolves "/" itself.
+  assert.equal(homeAssistantPath(undefined), "/");
+  assert.equal(homeAssistantPath({ panels }), "/");
+  assert.equal(homeAssistantPath({ panels, userData: {}, systemData: {} }), "/");
+  assert.equal(homeAssistantPath({ panels, systemData: { default_panel: "" } }), "/");
+  // Current frontends: a personal default wins over the system one.
+  assert.equal(homeAssistantPath({ panels, systemData: { default_panel: "casa-v2" } }), "/casa-v2");
+  assert.equal(homeAssistantPath({
+    panels, userData: { default_panel: "my-dash" }, systemData: { default_panel: "casa-v2" },
+  }), "/my-dash");
+  // Older frontends that still expose hass.defaultPanel.
   assert.equal(homeAssistantPath({ defaultPanel: "home" }), "/home");
+  assert.equal(homeAssistantPath({ defaultPanel: "lovelace" }), "/lovelace");
+  // A Vistoda default would reopen the panel, so the Overview is used.
+  assert.equal(homeAssistantPath({ panels, systemData: { default_panel: "vistoda" } }), "/lovelace");
   assert.equal(homeAssistantPath({ defaultPanel: "vistoda" }), "/lovelace");
-  assert.equal(homeAssistantPath({ defaultPanel: "//example.com" }), "/lovelace");
+  // Malformed or unknown values let HA pick its own fallback.
+  assert.equal(homeAssistantPath({ defaultPanel: "//example.com" }), "/");
+  assert.equal(homeAssistantPath({ panels, systemData: { default_panel: "casa-v2/" } }), "/");
+  assert.equal(homeAssistantPath({ panels, systemData: { default_panel: "removed-dash" } }), "/");
+  assert.equal(homeAssistantPath({ panels, systemData: { default_panel: 42 } }), "/");
   assert.equal(isVistodaPath("/vistoda-blink"), true);
   assert.equal(isVistodaPath("/vistoda/blink"), true);
   assert.equal(isVistodaPath("/casa-famiglia/casa"), false);

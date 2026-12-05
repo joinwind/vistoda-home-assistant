@@ -1,12 +1,19 @@
 import { localize } from "./panel-localize.js";
 
 export const PROVIDERS = ["ring", "blink", "ezviz"];
-export const HOME_ASSISTANT_PATH = "/lovelace";
+export const HOME_ASSISTANT_PATH = "/";
+export const OVERVIEW_PATH = "/lovelace";
 
+// "/" makes the HA frontend open the default page: the user's own choice, then
+// the system one, then its Overview. A known explicit choice is used directly
+// (userData/systemData on current frontends, defaultPanel on older ones). A
+// Vistoda default would reopen this panel, so the Overview is used instead.
 export function homeAssistantPath(hass) {
-  const configured = hass?.defaultPanel;
-  if (typeof configured !== "string" || !/^[a-z0-9_-]+$/i.test(configured)
-      || isVistodaPath(`/${configured}`)) return HOME_ASSISTANT_PATH;
+  const configured = [hass?.userData?.default_panel, hass?.systemData?.default_panel,
+    hass?.defaultPanel].find((value) => typeof value === "string" && value);
+  if (!configured || !/^[a-z0-9_-]+$/i.test(configured)) return HOME_ASSISTANT_PATH;
+  if (isVistodaPath(`/${configured}`)) return OVERVIEW_PATH;
+  if (hass?.panels && !hass.panels[configured]) return HOME_ASSISTANT_PATH;
   return `/${configured}`;
 }
 
