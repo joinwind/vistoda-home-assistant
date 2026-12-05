@@ -25,7 +25,8 @@ export function recordingItem(item, context) {
   const size = item.bytes ? `${(item.bytes / 1024 / 1024).toFixed(1)} MB` : "—";
   const duration = item.actual_duration_seconds || item.requested_duration_seconds;
   const detail = document.createElement("div"); const title = document.createElement("strong");
-  title.textContent = date;
+  const camera = context.cameraNames?.[item.camera] || (context.provider === "blink" ? item.camera : "");
+  title.textContent = camera ? `${camera} · ${date}` : date;
   const meta = document.createElement("div"); meta.className = "meta";
   meta.textContent = `${STATUS[item.status] ? copy(context, STATUS[item.status]) : item.status} · ${Number(duration).toFixed(1)} s · ${size}`;
   if (item.source === "sd") {

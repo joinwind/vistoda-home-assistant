@@ -194,6 +194,7 @@ class VistodaProviderRecordings extends HTMLElement {
       const mediaId = `local:${item.recording_id}`;
       return recordingItem(item, {
       hass: this._hass, provider: this._config.provider, busy: this._busy,
+      cameraNames: this.cameraNames,
       play: () => this._play(item), download: () => this._download(item),
       backup: () => this._backup(item), backupEnabled: this.backupEnabled !== false,
       remove: () => this._delete(item),

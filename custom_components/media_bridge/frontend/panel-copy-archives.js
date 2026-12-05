@@ -1,4 +1,11 @@
 export const ARCHIVE_COPY = {
+  "Pulizia automatica": "Automatic cleanup",
+  "Elimina da Locale HA le registrazioni al movimento più vecchie del periodo scelto. Quelle fatte con REC restano.":
+    "Deletes motion recordings older than the chosen period from HA local. Recordings made with REC are kept.",
+  "Eliminare definitivamente le registrazioni al movimento più vecchie di {p0} giorni, anche quelle già presenti?":
+    "Permanently delete motion recordings older than {p0} days, including existing ones?",
+  "Impossibile cambiare la pulizia automatica.": "Could not change the automatic cleanup.",
+  "Mai": "Never", "Dopo 1 giorno": "After 1 day", "Dopo {p0} giorni": "After {p0} days",
   "Archivi attivi": "Active archives", "nessuno": "none",
   "Clip sulla chiavetta del Sync Module e la destinazione «Archivio Blink» di REC.":
     "Clips on the Sync Module USB drive and the “Blink archive” destination of REC.",

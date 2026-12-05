@@ -15,6 +15,12 @@ from .backup_storage import (
     provider_entry,
     storage_readiness,
 )
+from .blink_retention import (
+    CONF_RETENTION_DAYS,
+    RETENTION_CHOICES,
+    async_prune,
+    retention_days,
+)
 from .blink_usb_auto_backup import CONF_AUTO_BACKUP
 from .runtime import entry_runtime
 
@@ -24,6 +30,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_set_auto_backup)
     websocket_api.async_register_command(hass, ws_recording_options)
     websocket_api.async_register_command(hass, ws_set_archive_features)
+    websocket_api.async_register_command(hass, ws_set_retention)
 
 
 @websocket_api.websocket_command(
@@ -41,7 +48,38 @@ async def ws_recording_options(hass, connection, msg: dict[str, Any]) -> None:
         connection.send_error(msg["id"], "not_found", "Blink entry is not available")
         return
     features = archive_features(entry.options)
-    connection.send_result(msg["id"], {**features, "use_usb": features["usb"]})
+    days = retention_days(entry.options)
+    connection.send_result(
+        msg["id"], {**features, "use_usb": features["usb"], "retention_days": days}
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "media_bridge/blink/retention/set",
+        vol.Optional("entry_id", default=""): vol.All(str, vol.Length(max=64)),
+        vol.Required("days"): vol.In(RETENTION_CHOICES),
+    }
+)
+@websocket_api.async_response
+async def ws_set_retention(hass, connection, msg: dict[str, Any]) -> None:
+    """Choose after how many days motion recordings are removed (0: never), and apply it."""
+    if not connection.user.is_admin:
+        connection.send_error(msg["id"], "unauthorized", "Administrator access required")
+        return
+    try:
+        entry = provider_entry(hass, "blink", msg["entry_id"])
+    except ValueError:
+        connection.send_error(msg["id"], "not_found", "Blink entry is not available")
+        return
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_RETENTION_DAYS: msg["days"]}
+    )
+    try:
+        removed = await async_prune(hass, entry)
+    except Exception:  # The choice is saved; the hourly check retries.
+        removed = None
+    connection.send_result(msg["id"], {"retention_days": msg["days"], "removed": removed})
 
 
 @websocket_api.websocket_command(

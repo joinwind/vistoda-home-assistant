@@ -43,6 +43,7 @@ export class BlinkArchives {
     const choices = [["", copy(view, "Tutte le telecamere")], ...cameras.map((device) => [
       entityState(view._hass, firstEntity(device, "camera"))?.attributes?.alias, device.name,
     ]).filter(([alias]) => alias)];
+    view.$("recordings").cameraNames = Object.fromEntries(choices.filter(([alias]) => alias));
     const key = JSON.stringify(choices), select = view.$("local-camera-filter");
     if (key !== this.choicesKey) {
       const selected = select.value; this.choicesKey = key;
