@@ -10,6 +10,7 @@ from homeassistant.core import callback
 
 from .backup_storage import archive_entry, configured_mount, storage_readiness
 from .blink_playback import BlinkRecordingPlayback, mp4_response
+from .blink_thumbnail import BlinkRecordingThumbnail
 from .blink_usb_auto_backup import CONF_AUTO_BACKUP
 from .const import (
     CONF_ALIAS,
@@ -36,6 +37,7 @@ def async_register(hass):
     websocket_api.async_register_command(hass, ws_delete)
     hass.http.register_view(NetworkBackupMedia)
     hass.http.register_view(BlinkRecordingPlayback)
+    hass.http.register_view(BlinkRecordingThumbnail)
 
 
 @websocket_api.websocket_command(

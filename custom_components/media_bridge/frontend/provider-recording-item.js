@@ -39,6 +39,9 @@ export function recordingItem(item, context) {
     badge.innerHTML = `<ha-icon icon="mdi:motion-sensor"></ha-icon>`;
     badge.append(copy(context, "Movimento")); meta.prepend(badge);
   }
+  if (context.provider === "blink" && item.status === "ready" && context.thumbnail) {
+    detail.append(context.thumbnail());
+  }
   detail.append(title, meta);
   const tags = context.tags?.(); if (tags) detail.append(tags);
   const actions = document.createElement("div"); actions.className = "item-actions";

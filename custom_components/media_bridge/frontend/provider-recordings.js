@@ -10,6 +10,7 @@ import { providerRecordingActions } from "./provider-recordings-actions.js";
 import { providerRecordingsTemplate } from "./provider-recordings-template.js";
 import { bindPageSize, renderPageSize } from "./archive-page-size.js";
 import { MobileCardSelection } from "./mobile-card-selection.js";
+import { RecordingThumbnails } from "./provider-recording-thumbnails.js";
 import "./provider-recording-player.js";
 import {
   cameraRecordings,
@@ -34,6 +35,7 @@ class VistodaProviderRecordings extends HTMLElement {
     this._timer = null;
     this._mounted = false;
     this._generation = 0;
+    this._thumbnails = new RecordingThumbnails();
   }
 
   set hass(value) { this._hass = value; this._render(); }
@@ -62,6 +64,7 @@ class VistodaProviderRecordings extends HTMLElement {
     this._clearTimer();
     this._items = [];
     this._selected.clear();
+    this._thumbnails.clear();
     this._selection?.setMode(false);
     this._storage = null;
     this._pagination.page = 1;
@@ -195,6 +198,8 @@ class VistodaProviderRecordings extends HTMLElement {
       return recordingItem(item, {
       hass: this._hass, provider: this._config.provider, busy: this._busy,
       cameraNames: this.cameraNames,
+      thumbnail: () => this._thumbnails.image(this._hass, item.recording_id,
+        copy(this, "Riproduci"), () => this._play(item)),
       play: () => this._play(item), download: () => this._download(item),
       backup: () => this._backup(item), backupEnabled: this.backupEnabled !== false,
       remove: () => this._delete(item),
