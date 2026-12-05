@@ -5,6 +5,7 @@ import struct
 import sys
 from fractions import Fraction
 from pathlib import Path
+from random import Random
 from types import ModuleType, SimpleNamespace
 
 import pytest
@@ -80,7 +81,8 @@ def test_conversion_keeps_the_streams_and_puts_the_index_first(tmp_path):
     with av.open(io.BytesIO(data)) as result:
         assert [s.type for s in result.streams] == ["video", "audio"]
         assert result.streams.video[0].codec_context.name == "h264"
-        assert sum(1 for _ in result.decode(video=0)) == 10
+        # Ten pictures went in; the last one of a recording may be cut short and is left out.
+        assert sum(1 for _ in result.decode(video=0)) == 9
 
 
 def test_only_the_first_audio_track_is_kept_and_bytes_work_too(tmp_path):
@@ -161,3 +163,65 @@ def test_a_recording_without_any_key_frame_is_refused(tmp_path):
     assert not key
     with pytest.raises(ValueError, match="key frame"):
         ts_remux.ts_to_mp4(source)
+
+
+def lose_one_piece(source: Path, picture: int) -> Path:
+    """Drop one 188-byte transport packet from inside the given video picture."""
+    data = source.read_bytes()
+    pieces = [data[index : index + 188] for index in range(0, len(data), 188)]
+    with av.open(str(source)) as incoming:
+        video = incoming.streams.video[0]
+        starts = [p.pos for p in incoming.demux(video) if p.size]
+        pid = video.id
+    first = starts[picture] // 188
+    inside = [
+        index
+        for index in range(first + 1, starts[picture + 1] // 188)
+        if ((pieces[index][1] & 0x1F) << 8 | pieces[index][2]) == pid
+    ]
+    target = source.with_name("damaged.ts")
+    del pieces[inside[0]]
+    target.write_bytes(b"".join(pieces))
+    return target
+
+
+# Key frames every 10 pictures. FFmpeg marks the picture before the damaged one.
+@pytest.mark.parametrize(
+    ("damaged_picture", "left_out"), [(13, range(12, 20)), (20, range(19, 30))]
+)
+def test_a_damaged_picture_is_left_out_up_to_the_next_key_frame(
+    tmp_path, damaged_picture, left_out
+):
+    damaged = lose_one_piece(noisy_ts(tmp_path, frames=40), damaged_picture)
+    with av.open(str(damaged)) as incoming:
+        assert any(p.is_corrupt for p in incoming.demux(incoming.streams.video[0]) if p.size)
+    data = ts_remux.ts_to_mp4(damaged)
+    with av.open(io.BytesIO(data)) as result:
+        times = [
+            round(float(p.pts * p.time_base), 1)
+            for p in result.demux(result.streams.video[0])
+            if p.size
+        ]
+    # The pictures that remain keep their time: the image pauses, nothing shifts.
+    assert sorted(times) == [i / 10 for i in range(39) if i not in left_out]
+
+
+def noisy_ts(tmp_path: Path, *, frames: int) -> Path:
+    """Like `synthetic_ts`, with noise so that every picture spans several packets."""
+    target = tmp_path / "noisy.ts"
+    random = Random(1)
+    with av.open(str(target), mode="w", format="mpegts") as out:
+        video = out.add_stream("libx264", rate=10)
+        video.width, video.height, video.pix_fmt = 64, 48, "yuv420p"
+        video.options = {"x264-params": "keyint=10:min-keyint=10:scenecut=0:bframes=0"}
+        video.codec_context.time_base = Fraction(1, 10)
+        for index in range(frames):
+            frame = av.VideoFrame(64, 48, "yuv420p")
+            for plane in frame.planes:
+                plane.update(random.randbytes(plane.buffer_size))
+            frame.pts, frame.time_base = index, Fraction(1, 10)
+            for packet in video.encode(frame):
+                out.mux(packet)
+        for packet in video.encode():
+            out.mux(packet)
+    return target

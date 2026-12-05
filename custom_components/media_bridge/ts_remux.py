@@ -8,6 +8,12 @@ A recording of a live stream does not start where a player expects: its timestam
 live session's clock (it can start "at 18 s"), and it begins in the middle of a group of
 pictures, so the video cannot be shown until the next key frame while the audio already runs.
 The MP4 therefore starts at the first video key frame, for audio and video alike, from zero.
+
+The stream can also arrive damaged (a piece of a picture lost on the way). Software decoders
+hide it, but hardware decoders in browsers stop playing there. The damaged picture and the
+ones built on it are left out, up to the next key frame: the image pauses for a moment.
+A recording also stops in mid-stream, so its last picture may be cut short without any
+mark: it is never copied.
 """
 
 import io
@@ -31,15 +37,27 @@ def _first_key_frame(incoming, video) -> tuple[Fraction, Fraction] | None:
     return None
 
 
+def _decodable(packet, state: dict) -> bool:
+    """False before the first key frame, and from a damaged picture to the next key frame.
+
+    FFmpeg may mark the picture just before the damaged one, so the one after a marked
+    picture is never trusted either, even when it is a key frame.
+    """
+    suspect, state["suspect"] = state.get("suspect", False), packet.is_corrupt
+    if packet.is_corrupt or suspect:
+        state["key"] = False
+        return False
+    state["key"] = state["key"] or packet.is_keyframe
+    return state["key"]
+
+
 def _wanted(packet, cut: Fraction, state: dict) -> bool:
-    """Whether a packet belongs after the first key frame (`state["key"]` tracks the video)."""
+    """Whether a packet belongs in the MP4 (`state["key"]`: the video is decodable here)."""
     if packet.dts is None or packet.pts is None or packet.size == 0:
         return False
     stream = packet.stream
-    if stream.type == "video" and not state["key"]:
-        state["key"] = packet.is_keyframe
-        if not state["key"]:
-            return False
+    if stream.type == "video" and not _decodable(packet, state):
+        return False
     return packet.pts * stream.time_base >= cut
 
 
@@ -49,6 +67,21 @@ def _shift(packet, origin: Fraction) -> bool:
     packet.pts -= offset
     packet.dts -= offset
     return packet.dts >= 0
+
+
+def _copy(incoming, wanted, out, mapping, cut: Fraction, origin: Fraction) -> None:
+    """Mux the wanted packets, holding each picture back until the next one has arrived."""
+    state = {"key": False}
+    held = None
+    for packet in incoming.demux(*wanted):
+        if not _wanted(packet, cut, state) or not _shift(packet, origin):
+            continue
+        video = packet.stream.type == "video"
+        packet.stream = mapping[packet.stream.index]
+        if video:
+            packet, held = held, packet
+        if packet is not None:
+            out.mux(packet)
 
 
 def ts_to_mp4(source: bytes | Path) -> bytes:
@@ -88,12 +121,7 @@ def ts_to_mp4(source: bytes | Path) -> bytes:
                 wanted = [incoming.streams[index] for index in indices]
                 with av.open(str(target), mode="w", format="mp4", options=MP4_OPTIONS) as out:
                     mapping = {s.index: out.add_stream_from_template(s) for s in wanted}
-                    state = {"key": False}
-                    for packet in incoming.demux(*wanted):
-                        if not _wanted(packet, cut, state) or not _shift(packet, origin):
-                            continue
-                        packet.stream = mapping[packet.stream.index]
-                        out.mux(packet)
+                    _copy(incoming, wanted, out, mapping, cut, origin)
             return target.read_bytes()
     except av.FFmpegError as error:
         raise ValueError("recording could not be converted") from error
