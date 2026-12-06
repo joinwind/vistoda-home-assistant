@@ -35,8 +35,8 @@ class VistodaBlinkSettings extends HTMLElement {
   }
 
   _mount() {
-    const sections = BLINK_SETTING_SECTIONS.map((section, index) => `
-      <details class="setting-section" data-section="${section.key}" ${index === 0 ? "open" : ""}>
+    const sections = BLINK_SETTING_SECTIONS.map((section) => `
+      <details class="setting-section" data-section="${section.key}">
         <summary><ha-icon icon="${section.icon}"></ha-icon><span class="section-copy">
           <strong data-copy="${section.title}">${section.title}</strong><small data-copy="${section.description}">${section.description}</small></span>
           <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></summary>

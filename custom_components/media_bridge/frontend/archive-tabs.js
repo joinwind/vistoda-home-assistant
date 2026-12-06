@@ -70,6 +70,8 @@ class ArchiveTabs extends HTMLElement {
       tab.textContent = copy(this, this.labels[index]); tab.hidden = !on;
       if (!on) this.shadowRoot.getElementById(`panel-${key}`).hidden = true;
     });
+    // A single archive needs no tab to choose it.
+    this.shadowRoot.querySelector("nav").hidden = this._active().length < 2;
     const none = this.shadowRoot.getElementById("none"), any = this._active().length > 0;
     none.hidden = any; none.textContent = any ? "" : copy(this, "Nessun archivio attivo. Attivane uno qui sopra.");
   }

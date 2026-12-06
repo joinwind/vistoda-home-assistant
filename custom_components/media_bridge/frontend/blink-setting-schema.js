@@ -14,7 +14,7 @@ export const BLINK_SETTING_SECTIONS = [
 export const BLINK_SETTING_META = {
   motion_detection: ["Rilevamento movimento", "Abilita gli eventi di movimento", "motion"],
   motion_sensitivity: ["Sensibilità", "Sensibilità del sensore di movimento", "motion"],
-  retrigger_time: ["Tempo di riattivazione", "Pausa tra due eventi", "motion", "s"],
+  retrigger_time: ["Tempo di riattivazione", "Quanto aspetta la telecamera, dopo un movimento, prima di rilevarne un altro. Più basso: più eventi e più batteria.", "motion", "s"],
   early_notification: ["Notifica anticipata", "Avvisa all’inizio del movimento", "motion"],
   video_recording: ["Registrazione video", "Consenti alla camera di registrare", "privacy"],
   audio_streaming: ["Streaming audio", "Consenti le funzioni audio", "privacy"],

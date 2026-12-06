@@ -15,13 +15,14 @@ export const providerRecordingsTemplate = (styles, listTemplate, bulkListTemplat
       <button class="primary" id="start" title="Registra il live localmente" data-copy-title="Registra il live localmente">
       <ha-icon icon="mdi:record-rec"></ha-icon><span><span data-copy="Registra live">Registra live</span></span></button></div>
     <div class="destination-note muted" id="destination-note"></div>
-    <div class="archive-path muted" id="archive-path" hidden><span id="archive-owner"><span data-copy="Percorso interno add-on:">Percorso interno add-on:</span></span>
+    <details class="archive-path muted" id="archive-path" hidden><summary data-copy="Dettagli tecnici">Dettagli tecnici</summary>
+      <div class="path-row"><span id="archive-owner"><span data-copy="Percorso interno add-on:">Percorso interno add-on:</span></span>
       <code id="archive-directory"></code><button class="icon-action" id="copy-archive-path"
       aria-label="Copia percorso archivio locale" data-copy-aria-label="Copia percorso archivio locale" title="Copia percorso archivio locale" data-copy-title="Copia percorso archivio locale"
-      data-tooltip="Copia il percorso interno dell’archivio" data-copy-data-tooltip="Copia il percorso interno dell’archivio"><ha-icon icon="mdi:content-copy"></ha-icon></button></div>
+      data-tooltip="Copia il percorso interno dell’archivio" data-copy-data-tooltip="Copia il percorso interno dell’archivio"><ha-icon icon="mdi:content-copy"></ha-icon></button></div></details>
     <div class="message muted" id="message" role="status"></div>
     <vistoda-provider-recording-player id="player"></vistoda-provider-recording-player>
-    <details open><summary id="summary"><span data-copy="Archivio locale">Archivio locale</span></summary>${PAGE_SIZE_TEMPLATE}${listTemplate}${bulkListTemplate}
+    <details open><summary id="summary"><span data-copy="Archivio locale">Archivio locale</span></summary><div class="archive-toolbar">${PAGE_SIZE_TEMPLATE}${listTemplate}</div>${bulkListTemplate}
     <div class="bulk-actions" id="bulk-actions"><button class="icon-action" id="selection-mode" aria-pressed="false"
       aria-label="Seleziona registrazioni" data-copy-aria-label="Seleziona registrazioni" title="Seleziona registrazioni" data-copy-title="Seleziona registrazioni">
       <ha-icon icon="mdi:select-multiple"></ha-icon></button><strong id="selected-count"><span data-copy="0 selezionate">0 selezionate</span></strong>

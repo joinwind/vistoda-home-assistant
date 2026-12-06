@@ -10,6 +10,8 @@ const REFRESH_MS = 60_000;
 const STYLES = `
   :host { display:block; margin:0 0 16px; min-width:0; } :host([hidden]) { display:none !important; }
   .card { padding:16px; display:grid; gap:10px; min-width:0; }
+  details > .body { display:grid; gap:10px; margin-top:10px; min-width:0; }
+  summary { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; cursor:pointer; }
   h4 { display:flex; align-items:center; gap:8px; margin:0; font-size:17px; }
   p { margin:0; }
   .check { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; min-width:0; }
@@ -32,8 +34,9 @@ class VistodaBlinkMotionRecording extends HTMLElement {
   constructor() {
     super(); this.attachShadow({ mode: "open" }); this.hidden = true; this._generation = 0;
     this.shadowRoot.innerHTML = `<style>${BASE_STYLES}${STYLES}</style>
-      <section class="card" aria-labelledby="title"><h4 id="title"><ha-icon icon="mdi:motion-sensor"></ha-icon>
+      <section class="card" aria-labelledby="title"><details><summary><h4 id="title"><ha-icon icon="mdi:motion-sensor"></ha-icon>
         <span data-copy="Registrazione al movimento">Registrazione al movimento</span></h4>
+        <span class="muted" id="digest"></span></summary><div class="body">
         <p class="muted" id="poller"></p>
         <label class="check"><input id="enabled" type="checkbox" role="switch">
           <span data-copy="Registra nell’archivio Locale HA quando Blink rileva un movimento">Registra nell’archivio Locale HA quando Blink rileva un movimento</span></label>
@@ -54,7 +57,7 @@ class VistodaBlinkMotionRecording extends HTMLElement {
         <p class="muted" id="admin-note" hidden data-copy="Solo un amministratore di Home Assistant può modificare queste impostazioni.">Solo un amministratore di Home Assistant può modificare queste impostazioni.</p>
         <div class="footer"><span class="muted" id="message" role="status"></span>
           <button class="primary" id="save"><ha-icon icon="mdi:content-save-outline"></ha-icon><span data-copy="Salva">Salva</span></button></div>
-      </section>`;
+      </div></details></section>`;
     this.$ = (id) => this.shadowRoot.getElementById(id);
     this.$("enabled").onchange = () => this._edit({ enabled: this.$("enabled").checked });
     this.$("duration").onchange = () => this._edit({ duration_seconds: Number(this.$("duration").value) });
@@ -100,6 +103,7 @@ class VistodaBlinkMotionRecording extends HTMLElement {
     const locked = !this._admin() || this._busy, draft = this._draft, cameras = this._cameras();
     const [status, values] = pollerStatus(this._state.poller);
     this.$("poller").textContent = copy(this, status, values);
+    this.$("digest").textContent = this._digest(draft);
     this.$("enabled").checked = draft.enabled; this.$("enabled").disabled = locked;
     // Rewriting an unchanged value on HA state pushes can dismiss an open mobile picker.
     const duration = this.$("duration"), value = String(draft.duration_seconds);
@@ -118,6 +122,13 @@ class VistodaBlinkMotionRecording extends HTMLElement {
     const valid = draftValid(draft);
     if (!valid) this._setMessage(copy(this, "Seleziona almeno una telecamera."));
     this.$("save").disabled = locked || !valid || !this._dirty();
+  }
+  /** What is set, readable while the card is folded. */
+  _digest(draft) {
+    if (!draft.enabled) return copy(this, "Disattivata");
+    const label = (id) => this.$(id).selectedOptions[0]?.textContent || "";
+    const pause = draft.cooldown_seconds ? ` · ${copy(this, "pausa {p0}", { p0: label("cooldown") })}` : "";
+    return `${copy(this, "Attivata")} · ${label("duration")}${pause}`;
   }
   _renderCameras(cameras, locked) {
     const key = JSON.stringify(cameras.map((camera) => [camera.alias, camera.name, camera.powered]));
