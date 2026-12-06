@@ -4,10 +4,10 @@
   "codeowners": ["@luigibarretta"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "logbook", "panel_custom", "stream", "websocket_api"],
-  "documentation": "https://github.com/luigibarretta/vistoda-home-assistant",
+  "documentation": "https://github.com/joinwind/vistoda-home-assistant",
   "integration_type": "hub",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/luigibarretta/vistoda-home-assistant/issues",
+  "issue_tracker": "https://github.com/joinwind/vistoda-home-assistant/issues",
   "version": "0.52.1",
   "zeroconf": ["_vistoda._tcp.local."]
 }
