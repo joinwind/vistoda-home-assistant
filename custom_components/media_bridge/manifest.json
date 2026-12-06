@@ -1,6 +1,6 @@
 {
   "domain": "media_bridge",
-  "name": "Vistoda",
+  "name": "Vistodajw",
   "codeowners": ["@luigibarretta"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "logbook", "panel_custom", "stream", "websocket_api"],

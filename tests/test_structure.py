@@ -16,7 +16,7 @@ def test_manifest_and_hacs_metadata_are_consistent() -> None:
     constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
     panel = (COMPONENT / "panel.py").read_text(encoding="utf-8")
     assert manifest["domain"] == "media_bridge"
-    assert manifest["name"] == hacs["name"] == "Vistoda"
+    assert manifest["name"] == hacs["name"] == "Vistodajw"
     assert manifest["config_flow"] is True
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert manifest["version"] == project["project"]["version"]
