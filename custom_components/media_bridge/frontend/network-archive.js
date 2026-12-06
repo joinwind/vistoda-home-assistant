@@ -163,7 +163,8 @@ class NetworkArchive extends HTMLElement {
       const signed = await this._hass.callWS({ type: "auth/sign_path", path, expires: 300 });
       if (generation !== this.generation) return;
       const url = this._hass.hassUrl(signed.path);
-      if (play) { this.$("video").src = url; this.$("player").hidden = false; this.$("video").load(); }
+      if (play) { this.$("video").src = url; this.$("player").hidden = false; this.$("video").load();
+        this.$("video").play()?.catch(() => {}); }
       else { const link = document.createElement("a"); link.href = url; link.download = item.id.split("/").pop(); link.click(); }
     } catch { this.$("status").textContent = copy(this, "Download non disponibile."); }
   }

@@ -18,6 +18,7 @@ export const blinkStorageActions = {
         `${clip.device_name || copy(this, "Telecamera Blink")} · ${this._date(clip.created_at)}`;
       this.$("video").src = await this._signedPath(storage, clip);
       this.$("player").hidden = false; this.$("video").load();
+      this.$("video").play()?.catch(() => {});
       this.$("player").scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (_error) { this._setMessage(copy(this, "Riproduzione clip non disponibile.")); }
   },

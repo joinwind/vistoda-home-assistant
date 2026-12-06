@@ -42,6 +42,8 @@ class VistodaProviderRecordingPlayer extends HTMLElement {
       .toLocaleString(hass?.locale?.language || "en");
     this.$("video").src = hass.hassUrl(signed.path); this.hidden = false;
     this.$("video").load(); this.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // The row's play button is the request to play; a blocked autoplay leaves the controls.
+    this.$("video").play()?.catch(() => {});
     return true;
   }
 
