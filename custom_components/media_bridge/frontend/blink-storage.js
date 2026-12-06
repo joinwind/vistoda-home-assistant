@@ -20,7 +20,7 @@ class VistodaBlinkStorage extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._storages = []; this._busy = false; this._loaded = false; this._closed = new Set();
+    this._storages = []; this._busy = false; this._loaded = false; this._failed = false; this._closed = new Set();
     this._page = 1; this._pageSize = 10; this._selected = new Set();
     this._cameraFilter = new Set(); this._cameraNames = [];
     this._listManager = new ProviderRecordingListManager(this);
@@ -34,9 +34,11 @@ class VistodaBlinkStorage extends HTMLElement {
   configure(hass, config) {
     // HA pushes hass on every state change; rebuilding would steal keyboard focus.
     const changed = !this._rendered || config?.entryId !== this._config?.entryId || hass?.locale?.language !== this._hass?.locale?.language;
+    if (config?.entryId !== this._config?.entryId) this._failed = false;
     this._hass = hass; this._config = config; if (changed) { this._rendered = true; this._render(); }
     this._listManager.configure(config);
-    if (hass && !this._loaded && !this._busy) this.reload();
+    // After a failure only the user retries: HA pushes hass many times a minute.
+    if (hass && !this._loaded && !this._failed && !this._busy) this.reload();
   }
 
   _mount() {
@@ -76,7 +78,7 @@ class VistodaBlinkStorage extends HTMLElement {
 
   async reload() {
     if (!this._hass || this._busy) return;
-    this._busy = true; this._setMessage(copy(this, "Lettura indice USB Blink…")); this._render();
+    this._busy = true; this._failed = false; this._setMessage(copy(this, "Lettura indice USB Blink…")); this._render();
     try {
       const result = await this._fetch(this._page);
       this._storages = Array.isArray(result.storages) ? result.storages : [];
@@ -85,6 +87,7 @@ class VistodaBlinkStorage extends HTMLElement {
       for (const name of [...this._cameraFilter]) if (!this._cameraNames.includes(name)) this._cameraFilter.delete(name);
       this._loaded = true; this._setMessage("");
     } catch (_error) {
+      this._failed = true;
       this._setMessage(copy(this, "Archivio USB non disponibile o Sync Module senza supporto."));
     } finally { this._busy = false; this._render(); }
   }
